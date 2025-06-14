@@ -329,9 +329,9 @@ class RestaurantManagementApp:
         # Table selection dropdown
         tk.Label(left, text="Table:", bg='white').pack(anchor='w')
         self.table_var = tk.StringVar()
-        table_combo = ttk.Combobox(left, textvariable=self.table_var, width=25)
-        table_combo['values'] = [f"{t['number']} (Cap: {t['capacity']})" for t in self.tables]
-        table_combo.pack(pady=(5, 15), fill='x')
+        self.table_combo = ttk.Combobox(left, textvariable=self.table_var, width=25)
+        self.table_combo['values'] = [f"{t['number']} (Cap: {t['capacity']})" for t in self.tables if t['status'] == 'Available']
+        self.table_combo.pack(pady=(5, 15), fill='x')
 
         # Reservation action buttons
         tk.Button(left, text="📝 Add Reservation", command=self.add_reservation,
@@ -376,38 +376,48 @@ class RestaurantManagementApp:
         self.refresh_tables()
 
     def add_reservation(self):
-        try:
-            # Ensure all fields are filled
-            if not all(entry.get().strip() for entry in self.res_entries.values()) or not self.table_var.get():
-                messagebox.showerror("Error", "Please fill all fields!")
-                return
+    try:
+        # Ensure all fields are filled
+        if not all(entry.get().strip() for entry in self.res_entries.values()) or not self.table_var.get():
+            messagebox.showerror("Error", "Please fill all fields!")
+            return
 
-            # Extract table number and ID
-            table_num = self.table_var.get().split()[0]
-            table_id = next(t['id'] for t in self.tables if t['number'] == table_num)
+        # Extract table number and ID
+        table_num = self.table_var.get().split()[0]
+        table_id = next(t['id'] for t in self.tables if t['number'] == table_num)
 
-            # Create a new reservation record
-            new_res = {
-                "id": self.next_ids["res"],
-                "table_id": table_id,
-                "customer": self.res_entries["customer"].get(),
-                "phone": self.res_entries["phone"].get(),
-                "date": self.res_entries["date"].get(),
-                "time": self.res_entries["time"].get()
-            }
+        # Set the table's status to "Occupied"
+        for t in self.tables:
+            if t['id'] == table_id:
+                t['status'] = "Occupied"
 
-            self.reservations.append(new_res)  # Add to reservation list
-            self.next_ids["res"] += 1  # Update reservation ID
+        # Create a new reservation record
+        new_res = {
+            "id": self.next_ids["res"],
+            "table_id": table_id,
+            "customer": self.res_entries["customer"].get(),
+            "phone": self.res_entries["phone"].get(),
+            "date": self.res_entries["date"].get(),
+            "time": self.res_entries["time"].get()
+        }
 
-            # Clear form inputs
-            for entry in self.res_entries.values():
-                entry.delete(0, tk.END)
+        self.reservations.append(new_res)  # Add to reservation list
+        self.next_ids["res"] += 1  # Update reservation ID
 
-            self.refresh_tables()  # Refresh view
-            messagebox.showinfo("Success", "Reservation added successfully!")
+        # Clear form inputs
+        for entry in self.res_entries.values():
+            entry.delete(0, tk.END)
+        self.table_var.set("")  # Clear table selection
 
-        except Exception as e:
-            messagebox.showerror("Error", str(e))
+        self.refresh_tables()  # Refresh view (updates table colors and reservation list)
+
+        # --- Refresh the table ComboBox to only show available tables ---
+        self.table_combo['values'] = [f"{t['number']} (Cap: {t['capacity']})" for t in self.tables if t['status'] == 'Available']
+
+        messagebox.showinfo("Success", "Reservation added successfully!")
+
+    except Exception as e:
+        messagebox.showerror("Error", str(e))
 
     def refresh_tables(self):
         if hasattr(self, 'res_tree'):

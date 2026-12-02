@@ -16,7 +16,6 @@ Computer science student building machine learning, applied AI and full-stack pr
 ## Other work
 
 - [Cook or Get Cooked](https://github.com/rmr2024/engineering-day-event-sets): live event platform and question bank for a multi-round technical competition (Next.js, Redis).
-- [DAA Macro Project](https://github.com/rmr2024/DAA_Macro_Project): interactive visualizers for dynamic programming, backtracking and branch-and-bound algorithms.
 - [Cache Memory Visualizer](https://github.com/rmr2024/cache-memory-visualizer): step-by-step simulation of cache mapping and replacement policies.
 - [College Attendance System](https://github.com/rmr2024/college-attendance-system): attendance management with role-based access (React, Express, MongoDB).
 - [Auto_Suggest](https://github.com/rmr2024/Auto_Suggest): prefix autosuggest over one million phrases, plus developer profile analytics tools.
